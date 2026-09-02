@@ -1,0 +1,11 @@
+#!/usr/bin/env bash
+set -euo pipefail
+DIR="$(cd "$(dirname "$0")" && pwd)"
+exec python3 "$DIR/server.py" 8765 &
+SERVER_PID=$!
+trap 'kill "$SERVER_PID" 2>/dev/null || true' EXIT
+for i in {1..30}; do curl -fsS http://127.0.0.1:8765/ >/dev/null 2>&1 && break; sleep .1; done
+PROFILE="${XDG_CONFIG_HOME:-$HOME/.config}/XDusic/chromium"
+mkdir -p "$PROFILE"
+BROWSER="$(command -v chromium || command -v chromium-browser || command -v google-chrome)"
+exec "$BROWSER" --user-data-dir="$PROFILE" --app="http://127.0.0.1:8765/XDusic.html" --class=XDusic --new-window

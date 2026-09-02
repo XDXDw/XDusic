@@ -1,0 +1,31 @@
+name: Build Windows portable app
+
+on:
+  workflow_dispatch:
+  push:
+    tags: ['v*']
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          architecture: x64
+      - name: Build production portable directory
+        shell: cmd
+        run: build_windows_portable.bat
+      - name: Smoke test executable startup
+        shell: powershell
+        run: |
+          $p = Start-Process -FilePath "$pwd\dist\windows-portable\MyApp.exe" -PassThru
+          Start-Sleep -Seconds 10
+          if ($p.HasExited) { throw "MyApp.exe exited during startup with code $($p.ExitCode)" }
+          Stop-Process -Id $p.Id -Force
+      - name: Upload portable artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: MyApp-windows-x64-portable
+          path: dist/windows-portable/
