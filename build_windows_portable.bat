@@ -27,6 +27,7 @@ if errorlevel 1 exit /b 1
 mkdir "%OUT%"
 xcopy /e /i /y "build\pyinstaller-dist\MyApp\*" "%OUT%\" >nul
 if not exist "%OUT%\MyApp.exe" (echo ERROR: MyApp.exe missing.&exit /b 1)
+if not exist "%OUT%\WebView2\msedgewebview2.exe" for /r "%OUT%" %%F in (msedgewebview2.exe) do (if not exist "%OUT%\WebView2\msedgewebview2.exe" xcopy /e /i /y "%%~dpF*" "%OUT%\WebView2\" >nul)
 if not exist "%OUT%\WebView2\msedgewebview2.exe" (echo ERROR: Fixed WebView2 runtime missing.&exit /b 1)
 if not exist "%OUT%\yt-dlp.exe" copy /y "%VENV%\Scripts\yt-dlp.exe" "%OUT%\yt-dlp.exe" >nul
 if not exist "%OUT%\yt-dlp.exe" (echo ERROR: yt-dlp.exe missing.&exit /b 1)
