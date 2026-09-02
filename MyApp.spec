@@ -2,7 +2,6 @@
 from pathlib import Path
 from PyInstaller.utils.hooks import collect_all
 from PyInstaller.building.build_main import Analysis, PYZ, EXE, COLLECT
-from PyInstaller.building.datastruct import Tree
 
 root = Path(SPECPATH)
 webview_datas, webview_binaries, webview_hidden = collect_all("webview")
@@ -12,7 +11,9 @@ datas = [
     (str(root / "XDusic" / "youtube-music.ico"), "."),
 ]
 if webview_dir.exists():
-    datas.extend(Tree(str(webview_dir), prefix="WebView2"))
+    for item in webview_dir.rglob("*"):
+        if item.is_file():
+            datas.append((str(item), str(Path("WebView2") / item.relative_to(webview_dir).parent)))
 
 a = Analysis(
     [str(root / "XDusic.py")],
