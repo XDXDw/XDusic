@@ -4,7 +4,7 @@ from PyInstaller.utils.hooks import collect_all
 from PyInstaller.building.build_main import Analysis, PYZ, EXE, COLLECT
 from PyInstaller.building.datastruct import Tree
 
-root = Path(SPECPATH).parent
+root = Path(SPECPATH)
 webview_datas, webview_binaries, webview_hidden = collect_all("webview")
 webview_dir = root / "build" / "webview2"
 datas = [
